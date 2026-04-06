@@ -26,7 +26,7 @@ enum TokenType : char {
 
 struct Token {
 	TokenType type;
-	char ch; 			//Only used for TOKEN_CHARACTER
+	char ch; 			
 }
 
 fn Token create_token(TokenType type, char ch) {
@@ -192,18 +192,12 @@ enum NodeType {
 	NODE_REPEAT
 }
 
-// Grammar:
-//		Expression → Sequence ("|" Sequence)*
-//		Sequence   → Factor+
-//		Factor     → Atom Quantifier?
-//		Atom       → CHAR | "." | "(" Expression ")"
-
 struct Node {
 	NodeType type;
-	char ch; 		// Only used for NODE_CHARACTER
+	char ch; 		
 	int minimum;
 	int maximum;
-	int group_id; // For capturing groups, if needed
+	int group_id; 
 	bool lazy;
 	Node* left;
 	Node* right; 
@@ -231,8 +225,10 @@ struct Parser {
 	Token[] tokens;
 	int position;
 	Flags flags;
-	int group_count; // For assigning group IDs to capturing groups
+	int group_count; 
 }
+
+// I've seen this in LadyBug regex engine. TBD if we need it.
 
 struct Flags {
 	bool global;			// g
@@ -320,6 +316,7 @@ fn Node* parse_sequence(Parser* p) {
     return left;
 }
 
+// TODO: We need to finish this function when extending the lexer.
 fn bool is_sequence_start(Token t) {
     switch (t.type) {
         case TOKEN_CHARACTER:
@@ -702,7 +699,7 @@ fn int emit(Program* program, OpCode opcode) {
 	if (program.len >= program.capacity) {
 		*program = grow_program(*program);
 	}
-	Instruction instruction = { .opcode = opcode };
+	Instruction instruction = { .opcode = opcode, .ch = 0, .first_target = 0, .second_target = 0, .group_num = 0 };
 	program.data[program.len++] = instruction;
 	program.len++;
 	return program.len - 1;
